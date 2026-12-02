@@ -11,7 +11,7 @@ import {
   type WaveKind,
   type WaveStatus,
 } from "./tokens";
-import { CIVIC_DEFAULT_WHY, civicLinks, parseThankYous, runMode, runPurpose, townName, withTown, type TownRow } from "./civic";
+import { CIVIC_DEFAULT_WHY, civicLinks, madePurposeSlug, parseThankYous, runMode, runPurpose, townName, withTown, type TownRow } from "./civic";
 
 const PUBLIC_COIN_STATUSES = ["released", "found", "engraved", "drafted"];
 
@@ -128,6 +128,7 @@ export async function loadPublicWave(
   let community_name = (batch?.city as string) || "this town";
   if (batch?.state) community_name = `${batch.city}, ${batch.state}`;
   const town = await loadTown(sb, notes.town);
+  const made = await loadMadePurpose(sb, madePurposeSlug(notes));
   community_name = townName(town, community_name);
 
   let place_name: string | null = null;
@@ -220,6 +221,8 @@ export async function loadPublicWave(
     thank_yous: civic ? parseThankYous((notes as Record<string, unknown>).thank_yous) : [],
     civic_links: civic ? civicLinks(withTown(notes, town), community_name) : [],
     purpose: runPurpose(notes),
+    purpose_heading: made?.page_heading?.trim() || null,
+    purpose_text: made?.page_text?.trim() || null,
   };
   return { wave, missingTables: false };
 }
@@ -234,6 +237,21 @@ async function loadTown(sb: SupabaseClient, slug: unknown): Promise<TownRow | nu
     .maybeSingle();
   if (error || !data) return null;
   return data as TownRow;
+}
+
+/** A purpose made in Laser -> Library -> Purposes (presence_coin_purposes), for its page heading and message. */
+async function loadMadePurpose(
+  sb: SupabaseClient,
+  slug: string | null,
+): Promise<{ page_heading: string | null; page_text: string | null } | null> {
+  if (!slug) return null;
+  const { data, error } = await sb
+    .from("presence_coin_purposes")
+    .select("page_heading, page_text")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data;
 }
 
 function publicMeetup(notes: Record<string, unknown>): PublicMeetup | null {

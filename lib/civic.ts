@@ -48,6 +48,9 @@ const PURPOSES: RunPurpose[] = ["encourage", "meetup", "table", "place", "welcom
 export function runPurpose(notes: Record<string, unknown>): RunPurpose {
   const p = notes.purpose;
   if (typeof p === "string" && (PURPOSES as string[]).includes(p)) return p as RunPurpose;
+  // A purpose made in the app (Laser -> Library -> Purposes) lays out like the built-in it is built on.
+  const base = notes.purpose_base;
+  if (typeof base === "string" && (PURPOSES as string[]).includes(base)) return base as RunPurpose;
   if (notes.kind === "table") return "table";
   if (notes.kind === "place") return "place";
   if (notes.meetup_weekday !== undefined && notes.meetup_weekday !== "" && notes.meetup_time) return "meetup";
@@ -133,4 +136,11 @@ export function civicLinks(notes: Record<string, unknown>, communityName: string
   if (calendar) links.push({ id: "calendar", name: "Town calendar", href: calendar });
   links.push({ id: "presence", name: "Meet up with people", href: "/" });
   return links;
+}
+
+/** A purpose made in the app, when the run uses one: its slug, or null for a built-in or older run. */
+export function madePurposeSlug(notes: Record<string, unknown>): string | null {
+  const p = notes.purpose;
+  if (typeof p !== "string" || (PURPOSES as string[]).includes(p)) return null;
+  return /^[a-z0-9]+(_[a-z0-9]+)*$/.test(p) ? p : null;
 }

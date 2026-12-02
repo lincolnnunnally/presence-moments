@@ -88,6 +88,9 @@ export type PublicWave = {
   civic_links: CivicLink[];
   /** What the run is for (Laser -> Tokens). Decides which section the page leads with. */
   purpose: RunPurpose;
+  /** A purpose made in the app can add its own heading and message to the page. */
+  purpose_heading: string | null;
+  purpose_text: string | null;
 };
 
 export type PublicMeetup = {

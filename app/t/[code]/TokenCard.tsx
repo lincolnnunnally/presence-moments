@@ -450,6 +450,16 @@ export default function TokenCard({ initial, initialWall }: Props) {
           </details>
         )}
 
+        {!wave.closed && (wave.purpose_heading || wave.purpose_text) && (
+          <div className="culture-card purpose-card" data-testid="purpose-card" style={{ marginBottom: 18 }}>
+            {wave.purpose_heading && <h2>{wave.purpose_heading}</h2>}
+            {wave.purpose_text &&
+              wave.purpose_text.split(/\n{2,}/).map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+          </div>
+        )}
+
         {!wave.closed && civic && wave.purpose === "welcome" && (
           <div className="culture-card welcome-card" data-testid="welcome" style={{ marginBottom: 18 }}>
             <h2>Welcome to {wave.community_name.split(",")[0]}</h2>

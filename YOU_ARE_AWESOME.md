@@ -99,6 +99,11 @@ correct landing page and processes are created to align with the purpose."
   `table`, `place`, `welcome`, `thank_you`. Laser checks what each needs before saving and puts its staff
   jobs on the Tokens board. On this page, `welcome` leads with "Welcome to {town}" and the town's next steps;
   `thank_you` shows the shops; `meetup` shows the meetup card; older runs get a purpose from their kind.
+- **Purposes made in the app** (owner: "without an AI agent"): Laser -> Tokens -> Library -> Purposes makes
+  one (`presence_coin_purposes`, SQL `009`) built on one of the six. The run's notes carry `purpose` (its slug)
+  and `purpose_base`; this page lays out by the base (`runPurpose`) and shows the made purpose's own heading
+  and message (`page_heading`, `page_text`) near the top. A new kind of page section still needs code; a
+  new use of the existing sections does not.
 
 ## Keeping count (for a church or foundation)
 

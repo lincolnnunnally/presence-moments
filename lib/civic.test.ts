@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { civicLinks, parseThankYous, runMode, runPurpose, townName, withTown } from "./civic.ts";
+import { civicLinks, madePurposeSlug, parseThankYous, runMode, runPurpose, townName, withTown } from "./civic.ts";
 
 test("a run is civic only when its notes say so", () => {
   assert.equal(runMode({ mode: "civic" }), "civic");
@@ -79,4 +79,13 @@ test("the town fills in the ZIP and events link, and the run's own notes win", (
   assert.deepEqual(withTown({ a: 1 }, null), { a: 1 });
   assert.equal(townName(lyons, "Vidalia, GA"), "Lyons, GA");
   assert.equal(townName(null, "Vidalia, GA"), "Vidalia, GA");
+});
+
+test("a purpose made in the app lays out like its base, and is found by its slug", () => {
+  assert.equal(runPurpose({ purpose: "trail_stop", purpose_base: "place" }), "place");
+  assert.equal(runPurpose({ purpose: "trail_stop" }), "encourage");
+  assert.equal(madePurposeSlug({ purpose: "trail_stop", purpose_base: "place" }), "trail_stop");
+  assert.equal(madePurposeSlug({ purpose: "welcome" }), null);
+  assert.equal(madePurposeSlug({ purpose: "Bad Slug!" }), null);
+  assert.equal(madePurposeSlug({}), null);
 });
