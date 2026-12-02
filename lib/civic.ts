@@ -39,6 +39,42 @@ export function runMode(notes: Record<string, unknown>): RunMode {
 }
 
 /**
+ * What a run is for. Set in Laser -> Tokens (LaserEngraving backend/app/token_purposes.py, which owns the
+ * list). Runs made before purposes existed get one from what they already have, the same way Laser does.
+ */
+export type RunPurpose = "encourage" | "meetup" | "table" | "place" | "welcome" | "thank_you";
+const PURPOSES: RunPurpose[] = ["encourage", "meetup", "table", "place", "welcome", "thank_you"];
+
+export function runPurpose(notes: Record<string, unknown>): RunPurpose {
+  const p = notes.purpose;
+  if (typeof p === "string" && (PURPOSES as string[]).includes(p)) return p as RunPurpose;
+  if (notes.kind === "table") return "table";
+  if (notes.kind === "place") return "place";
+  if (notes.meetup_weekday !== undefined && notes.meetup_weekday !== "" && notes.meetup_time) return "meetup";
+  return "encourage";
+}
+
+/** A town from presence_towns (Laser -> Tokens -> Towns). */
+export type TownRow = { slug: string; name: string; state: string; zip: string | null; events_url: string | null };
+
+/**
+ * The run's town, when its notes name one, fills in what the notes leave out: the ZIP for the weekend
+ * feed and the events link. The notes win, so a single run can still point somewhere else.
+ */
+export function withTown(notes: Record<string, unknown>, town: TownRow | null): Record<string, unknown> {
+  if (!town) return notes;
+  return {
+    ...notes,
+    zip: notes.zip || town.zip || undefined,
+    events_url: notes.events_url || town.events_url || undefined,
+  };
+}
+
+export function townName(town: TownRow | null, fallback: string): string {
+  return town ? `${town.name}, ${town.state}` : fallback;
+}
+
+/**
  * `thank_yous` in the notes: an array of { business, gift, address?, when? }.
  * Laser stores notes as JSON text, so the array may also arrive as a JSON string.
  * Entries without both a business and a gift are dropped: an offer must say who and what.

@@ -1,4 +1,4 @@
-import type { CivicLink, RunMode, ThankYou } from "./civic";
+import type { CivicLink, RunMode, RunPurpose, ThankYou } from "./civic";
 /** You Are Awesome tokens — public Presence door. Laser owns production/ops. */
 
 export const PRESENCE_PUBLIC_URL = (
@@ -86,6 +86,8 @@ export type PublicWave = {
   thank_yous: ThankYou[];
   /** Civic runs: the town's next steps (weekend events, town calendar, meetups). */
   civic_links: CivicLink[];
+  /** What the run is for (Laser -> Tokens). Decides which section the page leads with. */
+  purpose: RunPurpose;
 };
 
 export type PublicMeetup = {

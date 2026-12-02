@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { civicLinks, parseThankYous, runMode } from "./civic.ts";
+import { civicLinks, parseThankYous, runMode, runPurpose, townName, withTown } from "./civic.ts";
 
 test("a run is civic only when its notes say so", () => {
   assert.equal(runMode({ mode: "civic" }), "civic");
@@ -60,4 +60,23 @@ test("without a real town, the weekend link is left out rather than guessed", ()
     civicLinks({}, "this town").map((l) => l.id),
     ["presence"],
   );
+});
+
+test("a run's purpose comes from Laser, or from what an older run already has", () => {
+  assert.equal(runPurpose({ purpose: "welcome" }), "welcome");
+  assert.equal(runPurpose({ purpose: "nonsense", kind: "table" }), "table");
+  assert.equal(runPurpose({ kind: "place" }), "place");
+  assert.equal(runPurpose({ kind: "notice", meetup_weekday: "6", meetup_time: "10:00" }), "meetup");
+  assert.equal(runPurpose({}), "encourage");
+});
+
+test("the town fills in the ZIP and events link, and the run's own notes win", () => {
+  const lyons = { slug: "lyons-ga", name: "Lyons", state: "GA", zip: "30436", events_url: "https://www.lyonsga.gov/calendar.php" };
+  const merged = withTown({ town: "lyons-ga" }, lyons);
+  assert.equal(merged.zip, "30436");
+  assert.equal(merged.events_url, "https://www.lyonsga.gov/calendar.php");
+  assert.equal(withTown({ zip: "30474" }, lyons).zip, "30474");
+  assert.deepEqual(withTown({ a: 1 }, null), { a: 1 });
+  assert.equal(townName(lyons, "Vidalia, GA"), "Lyons, GA");
+  assert.equal(townName(null, "Vidalia, GA"), "Vidalia, GA");
 });
