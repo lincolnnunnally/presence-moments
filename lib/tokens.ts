@@ -1,3 +1,4 @@
+import type { CivicLink, RunMode, ThankYou } from "./civic";
 /** You Are Awesome tokens — public Presence door. Laser owns production/ops. */
 
 export const PRESENCE_PUBLIC_URL = (
@@ -79,6 +80,12 @@ export type PublicWave = {
   wall_mode: WallMode;
   /** Set when the run is a weekly meetup (Laser -> Tokens). */
   meetup: PublicMeetup | null;
+  /** "civic": a town or Main Street run. No verse, ministry, church or giving on the page. */
+  mode: RunMode;
+  /** Civic runs: shops that said yes to thanking people who bring the coin in. */
+  thank_yous: ThankYou[];
+  /** Civic runs: the town's next steps (weekend events, town calendar, meetups). */
+  civic_links: CivicLink[];
 };
 
 export type PublicMeetup = {

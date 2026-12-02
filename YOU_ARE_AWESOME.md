@@ -61,6 +61,28 @@ Meetup coins are made in Laser → Tokens (Spark of Hope's admin makes the encou
 - The schedule math is in `lib/meetup.ts` here and `_next_meetings` in Laser's `tokens_router.py`; keep them the same. Times are Georgia time (America/New_York).
 - Printing more: every coin in a wave shares one QR, so Laser's "Make more" opens the same engraving card and the log form.
 
+## Civic runs: coins for a town or Main Street program (owner, 2026-12-02)
+
+A town program can't hand out a ministry page. A run is **civic** when its batch notes have
+`"mode": "civic"` (`lib/civic.ts`). The run page then:
+
+- shows no verse, even if one is in the notes, and no "Read the full verse"
+- skips the "What were you carrying today?" question and the whole "Carrying something hard" section
+  (Spark of Hope, struggle notes, 988)
+- drops the church and Kindred tiles, and replaces the chips with the town's own next steps: "What's on
+  this weekend" (Neighborly's weekend feed for `zip`, or the run's town) and "Town calendar" (`events_url`,
+  https only)
+- drops "Support this ministry", the giving fine print and "Get coins for your town"; "Made possible by
+  {sponsor_name}" still shows
+- uses a plain default "Why we do this" unless `why_text` is set
+- adds **"Bring this coin in for a thank-you"** when `thank_yous` lists shops:
+  `[{ "business", "gift", "address"?, "when"? }]`, at most 12. **List a shop only after it said yes**, the
+  same rule as restaurants.
+
+The meetup card, the note wall, finds and the impact report work the same as on any run. Laser's editor
+merges `notes`, so `mode`, `zip`, `events_url` and `thank_yous` set outside its form survive later edits.
+Its form has no fields for them yet. Runs without `mode` are unchanged.
+
 ## Keeping count (for a church or foundation)
 
 | What | Where it is recorded |

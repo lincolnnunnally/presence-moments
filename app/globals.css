@@ -518,3 +518,8 @@ input:not([type]), input[type="tel"] {
 .meetup-label { font-weight: 600; font-size: 0.95rem; }
 .meetup-check { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
 .meetup-check input { width: 18px; height: 18px; }
+
+/* Civic runs: shops that thank people who bring the coin in (owner, 2026-12-02). */
+.thank-list { list-style: none; padding: 0; margin: 12px 0; }
+.thank-list li { padding: 10px 0; border-top: 1px solid rgba(0, 0, 0, 0.08); line-height: 1.5; }
+.thank-list li:first-child { border-top: 0; }
