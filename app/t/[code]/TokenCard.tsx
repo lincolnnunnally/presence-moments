@@ -868,7 +868,8 @@ export default function TokenCard({ initial, initialWall }: Props) {
               ? wave.civic_links
                   .filter((l) => l.id !== "presence")
                   .map((l) => (
-                    <a key={l.id} className="chip" href={l.href} onClick={() => track(`click_${l.id}`)}>
+                    // Not counted yet: the event route and presence_coin_events only accept the existing kinds.
+                    <a key={l.id} className="chip" href={l.href}>
                       {l.name}
                     </a>
                   ))

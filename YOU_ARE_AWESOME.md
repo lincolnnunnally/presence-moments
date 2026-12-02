@@ -81,7 +81,9 @@ A town program can't hand out a ministry page. A run is **civic** when its batch
 
 The meetup card, the note wall, finds and the impact report work the same as on any run. Laser's editor
 merges `notes`, so `mode`, `zip`, `events_url` and `thank_yous` set outside its form survive later edits.
-Its form has no fields for them yet. Runs without `mode` are unchanged.
+Its form has no fields for them yet. Clicks on the town links are not counted yet (the event route and
+`presence_coin_events` accept only the existing kinds; counting them needs a migration). Runs without `mode`
+are unchanged.
 
 ## Keeping count (for a church or foundation)
 
