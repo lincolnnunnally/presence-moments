@@ -370,6 +370,8 @@ export default function TokenCard({ initial, initialWall }: Props) {
   // Handoffs already shown as photo tiles; the rest become small chips.
   const friendTile = !wave.facebook_url && !wave.instagram_url;
   const onTiles = ["presence", "church", ...(friendTile ? ["kindred"] : [])];
+  // Civic runs (a town or Main Street program) leave out the ministry, church and giving parts.
+  const civic = wave.mode === "civic";
   const placeLine = [wave.place_name, wave.place_address, wave.place_city].filter(Boolean).join(" · ");
 
   return (
@@ -480,7 +482,7 @@ export default function TokenCard({ initial, initialWall }: Props) {
                     call or text 988, any time.
                   </p>
                 )}
-                {!carrying ? (
+                {civic ? null : !carrying ? (
                   <>
                     <p className="hero-sub wall-sub">What were you carrying today?</p>
                     <div className="helped-row">
@@ -635,6 +637,24 @@ export default function TokenCard({ initial, initialWall }: Props) {
           </div>
         )}
 
+        {!wave.closed && civic && wave.thank_yous.length > 0 && (
+          <section className="culture-card thank-yous" aria-labelledby="thanks-heading" data-testid="thank-yous">
+            <h2 id="thanks-heading">Bring this coin in for a thank-you</h2>
+            <p>These local shops said yes. Show them the coin, say hello, and they will thank you for coming in.</p>
+            <ul className="thank-list">
+              {wave.thank_yous.map((t) => (
+                <li key={t.business}>
+                  <strong>{t.business}</strong>: {t.gift}
+                  {(t.address || t.when) && (
+                    <span className="culture-note"> · {[t.address, t.when].filter(Boolean).join(" · ")}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p className="wall-fine">One thank-you per person per shop. Keep the coin, or pass it on.</p>
+          </section>
+        )}
+
         <section className="token-wall" aria-labelledby="wall-heading">
           <div className="photo-band">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -720,7 +740,7 @@ export default function TokenCard({ initial, initialWall }: Props) {
         {/* Owner direction, 2026-11-11: a finder who is carrying something hard
             chooses. Keep it private (Spark of Hope's check-in), or share it so
             someone else feels less alone, which a person reads before it shows. */}
-        {!wave.closed && (
+        {!wave.closed && !civic && (
           <section className="token-hard" aria-labelledby="hard-heading">
             <h2 id="hard-heading">Carrying something hard today?</h2>
             <p className="hero-sub wall-sub">
@@ -819,17 +839,23 @@ export default function TokenCard({ initial, initialWall }: Props) {
                 <span>See where coins turn up</span>
               </a>
             )}
-            <a className="tile" href="/" onClick={() => track("click_meetup")}>
+            <a
+              className={`tile${civic && !wave.facebook_url && !wave.instagram_url ? " tile-wide" : ""}`}
+              href="/"
+              onClick={() => track("click_meetup")}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/img/token/coffee.jpg" alt="" loading="lazy" />
               <span>Meet for coffee</span>
             </a>
-            <a className="tile" href="https://churchconnect.cloud/" target="_blank" rel="noopener noreferrer" onClick={() => track("click_church")}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/token/church.jpg" alt="" loading="lazy" />
-              <span>Find a church</span>
-            </a>
-            {friendTile && (
+            {!civic && (
+              <a className="tile" href="https://churchconnect.cloud/" target="_blank" rel="noopener noreferrer" onClick={() => track("click_church")}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/img/token/church.jpg" alt="" loading="lazy" />
+                <span>Find a church</span>
+              </a>
+            )}
+            {friendTile && !civic && (
               <a className="tile tile-wide" href="https://kindred.unitedundergod.org/">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/img/token/porch-talk.jpg" alt="" loading="lazy" />
@@ -838,11 +864,19 @@ export default function TokenCard({ initial, initialWall }: Props) {
             )}
           </div>
           <div className="hope-chips">
-            {TOKEN_HANDOFFS.filter((h) => !onTiles.includes(h.id)).map((h) => (
-              <a key={h.id} className="chip" href={h.href} title={h.when}>
-                {h.name}
-              </a>
-            ))}
+            {civic
+              ? wave.civic_links
+                  .filter((l) => l.id !== "presence")
+                  .map((l) => (
+                    <a key={l.id} className="chip" href={l.href} onClick={() => track(`click_${l.id}`)}>
+                      {l.name}
+                    </a>
+                  ))
+              : TOKEN_HANDOFFS.filter((h) => !onTiles.includes(h.id)).map((h) => (
+                  <a key={h.id} className="chip" href={h.href} title={h.when}>
+                    {h.name}
+                  </a>
+                ))}
           </div>
         </section>
 
@@ -918,6 +952,8 @@ export default function TokenCard({ initial, initialWall }: Props) {
             </details>
           )}
           {wave.sponsor_name && <p className="culture-note">Made possible by {wave.sponsor_name}.</p>}
+          {!civic && (
+          <>
           <div className="why-actions">
             <a
               className="btn primary"
@@ -935,6 +971,8 @@ export default function TokenCard({ initial, initialWall }: Props) {
           <p className="auth-fine">
             Gifts go to {GIVE_ORG.replace(/\.$/, "")}. Coins are free to churches and groups.
           </p>
+          </>
+          )}
           {wave.verse_text && wave.verse_style === "quote" && (
             <p className="auth-fine">Scripture quoted from the Berean Standard Bible (BSB).</p>
           )}

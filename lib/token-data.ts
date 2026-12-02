@@ -11,6 +11,7 @@ import {
   type WaveKind,
   type WaveStatus,
 } from "./tokens";
+import { CIVIC_DEFAULT_WHY, civicLinks, parseThankYous, runMode } from "./civic";
 
 const PUBLIC_COIN_STATUSES = ["released", "found", "engraved", "drafted"];
 
@@ -121,6 +122,8 @@ export async function loadPublicWave(
     batch = data;
   }
   const notes = parseNotes(batch?.notes);
+  const mode = runMode(notes);
+  const civic = mode === "civic";
 
   let community_name = (batch?.city as string) || "this town";
   if (batch?.state) community_name = `${batch.city}, ${batch.state}`;
@@ -196,20 +199,24 @@ export async function loadPublicWave(
     design: asDesign(notes.design, coin.front_text),
     front_image_url: coinPhoto(notes.front_image_url),
     back_image_url: coinPhoto(notes.back_image_url),
-    verse_ref: text(notes.verse_ref, 80),
-    verse_text: text(notes.verse_text, 1000),
+    // A civic run never shows scripture, even if a verse was left in the notes.
+    verse_ref: civic ? null : text(notes.verse_ref, 80),
+    verse_text: civic ? null : text(notes.verse_text, 1000),
     // Runs made before paraphrases quoted the Berean text exactly; new ones say "paraphrase".
     verse_style: notes.verse_style === "paraphrase" ? "paraphrase" : "quote",
     story: text(notes.story),
     facebook_url: httpsUrl(notes.facebook_url, ["facebook.com", "fb.com"]),
     instagram_url: httpsUrl(notes.instagram_url, ["instagram.com"]),
     gather_text: text(notes.gather_text, 1000),
-    why_text: text(notes.why_text) || DEFAULT_WHY,
+    why_text: text(notes.why_text) || (civic ? CIVIC_DEFAULT_WHY : DEFAULT_WHY),
     give_url: httpsUrl(notes.donate_url) || DEFAULT_GIVE_URL,
     sponsor_name: text(notes.sponsor_name, 120),
     encouragement_count,
     wall_mode: notes.wall_mode === "thankful" ? "thankful" : "encourage",
     meetup: publicMeetup(notes),
+    mode,
+    thank_yous: civic ? parseThankYous((notes as Record<string, unknown>).thank_yous) : [],
+    civic_links: civic ? civicLinks(notes, community_name) : [],
   };
   return { wave, missingTables: false };
 }
