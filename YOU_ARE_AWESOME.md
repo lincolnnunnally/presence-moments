@@ -85,6 +85,26 @@ Its form has no fields for them yet. Clicks on the town links are not counted ye
 `presence_coin_events` accept only the existing kinds; counting them needs a migration). Runs without `mode`
 are unchanged.
 
+## Towns and purposes (owner, 2026-12-02)
+
+"Make it possible to add the town I need while in the app ... set the purpose of each QR code or wave so the
+correct landing page and processes are created to align with the purpose."
+
+- **Towns** live in `presence_towns` (SQL `008`): name, state, ZIP, county, events link, active or paused.
+  Laser -> Tokens -> Start a wave has "+ Add a town"; the Library tab lists towns to edit or pause. A run's
+  batch notes carry `town` (the slug), and the page reads the town for its name, ZIP (Neighborly's weekend
+  feed) and events link (`lib/civic.ts` `withTown`). The run's own notes win if both are set.
+- **From**: a ministry or a town (`mode = "civic"`, above).
+- **Purpose** (`notes.purpose`; Laser `backend/app/token_purposes.py` owns the list): `encourage`, `meetup`,
+  `table`, `place`, `welcome`, `thank_you`. Laser checks what each needs before saving and puts its staff
+  jobs on the Tokens board. On this page, `welcome` leads with "Welcome to {town}" and the town's next steps;
+  `thank_you` shows the shops; `meetup` shows the meetup card; older runs get a purpose from their kind.
+- **Purposes made in the app** (owner: "without an AI agent"): Laser -> Tokens -> Library -> Purposes makes
+  one (`presence_coin_purposes`, SQL `009`) built on one of the six. The run's notes carry `purpose` (its slug)
+  and `purpose_base`; this page lays out by the base (`runPurpose`) and shows the made purpose's own heading
+  and message (`page_heading`, `page_text`) near the top. A new kind of page section still needs code; a
+  new use of the existing sections does not.
+
 ## Keeping count (for a church or foundation)
 
 | What | Where it is recorded |

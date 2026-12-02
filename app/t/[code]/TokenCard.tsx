@@ -450,6 +450,30 @@ export default function TokenCard({ initial, initialWall }: Props) {
           </details>
         )}
 
+        {!wave.closed && (wave.purpose_heading || wave.purpose_text) && (
+          <div className="culture-card purpose-card" data-testid="purpose-card" style={{ marginBottom: 18 }}>
+            {wave.purpose_heading && <h2>{wave.purpose_heading}</h2>}
+            {wave.purpose_text &&
+              wave.purpose_text.split(/\n{2,}/).map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+          </div>
+        )}
+
+        {!wave.closed && civic && wave.purpose === "welcome" && (
+          <div className="culture-card welcome-card" data-testid="welcome" style={{ marginBottom: 18 }}>
+            <h2>Welcome to {wave.community_name.split(",")[0]}</h2>
+            <p>Glad you are here. This is how to find people and things to do this week.</p>
+            <div className="token-actions">
+              {wave.civic_links.map((l) => (
+                <a key={l.id} className={`btn ${l.id === "weekend" ? "primary" : "secondary"}`} href={l.href}>
+                  {l.name}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
         {wave.found_count > 1 && (
           <p className="culture-note coin-count">
             {wave.found_count} people have found {wave.run_size > 1 ? "one of these coins" : "this coin"}.
@@ -510,7 +534,7 @@ export default function TokenCard({ initial, initialWall }: Props) {
           </div>
         )}
 
-        {!wave.closed && wave.kind === "notice" && !wave.story && (
+        {!wave.closed && wave.kind === "notice" && !wave.story && wave.purpose !== "welcome" && (
           <div className="culture-card">
             <h2>Right where you are</h2>
             <p>
