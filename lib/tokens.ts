@@ -1,4 +1,5 @@
 import type { CivicLink, RunMode, RunPurpose, ThankYou } from "./civic";
+import type { ChurchWelcome } from "./church-welcome";
 /** You Are Awesome tokens — public Presence door. Laser owns production/ops. */
 
 export const PRESENCE_PUBLIC_URL = (
@@ -91,6 +92,8 @@ export type PublicWave = {
   /** A purpose made in the app can add its own heading and message to the page. */
   purpose_heading: string | null;
   purpose_text: string | null;
+  /** Church welcome runs: the church, its page and its pastor's welcome (lib/church-welcome.ts). */
+  church: ChurchWelcome | null;
 };
 
 export type PublicMeetup = {
