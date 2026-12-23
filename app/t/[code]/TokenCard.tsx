@@ -6,6 +6,7 @@ import { createPresenceClient } from "@/lib/supabase";
 import { GIVE_ORG, SPARK_CHECKIN_URL, TOKEN_HANDOFFS, formatInvite, type Encouragement, type PublicWave } from "@/lib/tokens";
 import { fullVerseUrl } from "@/lib/geo";
 import CoinEmblem from "./CoinEmblem";
+import ChurchWelcome from "./ChurchWelcome";
 
 type Props = { initial: PublicWave; initialWall: Encouragement[] };
 
@@ -460,6 +461,10 @@ export default function TokenCard({ initial, initialWall }: Props) {
           </div>
         )}
 
+        {!wave.closed && !civic && wave.purpose === "church" && wave.church && (
+          <ChurchWelcome church={wave.church} onVisit={() => track("click_church")} />
+        )}
+
         {!wave.closed && civic && wave.purpose === "welcome" && (
           <div className="culture-card welcome-card" data-testid="welcome" style={{ marginBottom: 18 }}>
             <h2>Welcome to {wave.community_name.split(",")[0]}</h2>
@@ -534,7 +539,7 @@ export default function TokenCard({ initial, initialWall }: Props) {
           </div>
         )}
 
-        {!wave.closed && wave.kind === "notice" && !wave.story && wave.purpose !== "welcome" && (
+        {!wave.closed && wave.kind === "notice" && !wave.story && wave.purpose !== "welcome" && wave.purpose !== "church" && (
           <div className="culture-card">
             <h2>Right where you are</h2>
             <p>

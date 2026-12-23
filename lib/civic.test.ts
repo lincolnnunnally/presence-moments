@@ -89,3 +89,9 @@ test("a purpose made in the app lays out like its base, and is found by its slug
   assert.equal(madePurposeSlug({ purpose: "Bad Slug!" }), null);
   assert.equal(madePurposeSlug({}), null);
 });
+
+test("a church welcome run, or a purpose made on it, lays out as a church welcome", () => {
+  assert.equal(runPurpose({ purpose: "church" }), "church");
+  assert.equal(runPurpose({ purpose: "easter_welcome", purpose_base: "church" }), "church");
+  assert.equal(madePurposeSlug({ purpose: "easter_welcome", purpose_base: "church" }), "easter_welcome");
+});

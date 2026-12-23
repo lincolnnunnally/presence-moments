@@ -11,6 +11,7 @@ import {
   type WaveKind,
   type WaveStatus,
 } from "./tokens";
+import { churchSlug, loadChurchWelcome } from "./church-welcome";
 import { CIVIC_DEFAULT_WHY, civicLinks, madePurposeSlug, parseThankYous, runMode, runPurpose, townName, withTown, type TownRow } from "./civic";
 
 const PUBLIC_COIN_STATUSES = ["released", "found", "engraved", "drafted"];
@@ -129,6 +130,8 @@ export async function loadPublicWave(
   if (batch?.state) community_name = `${batch.city}, ${batch.state}`;
   const town = await loadTown(sb, notes.town);
   const made = await loadMadePurpose(sb, madePurposeSlug(notes));
+  // A church welcome run (Laser -> Tokens) shows its church; a town run never does.
+  const church = !civic && runPurpose(notes) === "church" ? await loadChurchWelcome(churchSlug(notes)) : null;
   community_name = townName(town, community_name);
 
   let place_name: string | null = null;
@@ -223,6 +226,7 @@ export async function loadPublicWave(
     purpose: runPurpose(notes),
     purpose_heading: made?.page_heading?.trim() || null,
     purpose_text: made?.page_text?.trim() || null,
+    church,
   };
   return { wave, missingTables: false };
 }

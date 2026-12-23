@@ -42,8 +42,8 @@ export function runMode(notes: Record<string, unknown>): RunMode {
  * What a run is for. Set in Laser -> Tokens (LaserEngraving backend/app/token_purposes.py, which owns the
  * list). Runs made before purposes existed get one from what they already have, the same way Laser does.
  */
-export type RunPurpose = "encourage" | "meetup" | "table" | "place" | "welcome" | "thank_you";
-const PURPOSES: RunPurpose[] = ["encourage", "meetup", "table", "place", "welcome", "thank_you"];
+export type RunPurpose = "encourage" | "meetup" | "table" | "place" | "welcome" | "thank_you" | "church";
+const PURPOSES: RunPurpose[] = ["encourage", "meetup", "table", "place", "welcome", "thank_you", "church"];
 
 export function runPurpose(notes: Record<string, unknown>): RunPurpose {
   const p = notes.purpose;
